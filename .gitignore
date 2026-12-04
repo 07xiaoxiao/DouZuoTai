@@ -1,0 +1,8 @@
+/artifacts/
+/.cache/
+/bin/
+/obj/
+*.log
+.env*
+*.dat
+*.sqlite*
