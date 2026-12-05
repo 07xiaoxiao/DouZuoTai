@@ -1,0 +1,383 @@
+.account-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.framedock-accounts {
+  background-color: var(--background);
+  --account-healthy: #3fa749;
+  --account-pending: #d68a00;
+  --account-error: #dc4545;
+  --account-disabled: var(--muted-foreground);
+}
+
+.account-summary {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-height: 88px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  padding: 10px 50px 10px 18px;
+}
+
+.account-summary-total {
+  padding: 10px 18px 10px 30px;
+}
+
+.account-summary-total::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 11px;
+  border-left: 2px solid var(--foreground);
+}
+
+.account-summary dt {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.account-summary dd {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.5vw, 56px);
+  margin: 0;
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-summary-icon {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  color: var(--account-color);
+}
+
+.framedock-accounts [data-status="healthy"] { --account-color: var(--account-healthy); }
+.framedock-accounts [data-status="pending"] { --account-color: var(--account-pending); }
+.framedock-accounts [data-status="error"] { --account-color: var(--account-error); }
+.framedock-accounts [data-status="disabled"] { --account-color: var(--account-disabled); }
+
+.account-status-bar {
+  display: flex;
+  height: 8px;
+  min-width: 0;
+  flex: 1;
+  background-color: var(--muted);
+}
+
+.account-status-bar > span {
+  flex-basis: 0;
+  background-color: var(--account-color);
+}
+
+.account-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--account-color);
+}
+
+.account-list-controls {
+  margin-bottom: 24px;
+}
+
+.account-list-controls > div > div {
+  margin-bottom: 0;
+}
+
+.framedock-accounts .account-list-controls :is(label, [data-slot="button"], [data-slot="select-trigger"]),
+body:has(.framedock-accounts) [data-slot="select-content"],
+[data-slot="sidebar-inset"]:has(.framedock-accounts) > header input[type="search"] {
+  border-radius: 0;
+}
+
+.framedock-accounts .admin-list tbody tr {
+  height: 36px;
+}
+
+[data-slot="dialog-overlay"].account-import-backdrop {
+  background-color: rgb(0 0 0 / 40%);
+  backdrop-filter: none;
+}
+
+[data-slot="dialog-content"].account-import-dialog {
+  display: block;
+  width: min(650px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0;
+  background-color: var(--background);
+  box-shadow: none;
+}
+
+.account-import-dialog [data-slot="dialog-header"] {
+  display: flex;
+  min-height: 56px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 0 22px 0 26px;
+}
+
+.account-import-dialog [data-slot="dialog-title"] {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.account-import-dialog [data-slot="tabs"] {
+  display: block;
+}
+
+.account-import-dialog [data-slot="tabs-list"] {
+  display: flex;
+  width: auto;
+  height: 51px;
+  margin: 0 22px;
+  justify-content: flex-start;
+  gap: 3px;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+
+.account-import-dialog [data-slot="tabs-trigger"] {
+  height: 100%;
+  flex: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 16px;
+}
+
+.account-import-dialog [data-slot="tabs-trigger"][data-active] {
+  border-bottom-color: var(--foreground);
+  font-weight: 650;
+}
+
+.account-import-dialog [data-slot="tabs-trigger"]::after {
+  display: none;
+}
+
+.account-import-fields {
+  display: grid;
+  min-height: 258px;
+  align-content: start;
+  gap: 18px;
+  padding: 23px 26px 28px;
+}
+
+.account-import-field {
+  display: grid;
+  gap: 8px;
+}
+
+.account-import-dialog :is([data-slot="input"], [data-slot="textarea"], [data-slot="tabs-trigger"], [data-slot="button"], [data-slot="dialog-close"]) {
+  border-radius: 0;
+}
+
+.account-import-dialog [data-slot="input"] {
+  height: 38px;
+  padding-inline: 12px;
+}
+
+.account-import-dialog [data-slot="textarea"] {
+  min-height: 104px;
+  field-sizing: fixed;
+  padding: 9px 12px;
+  resize: vertical;
+}
+
+.account-import-dialog [data-slot="dialog-footer"] {
+  display: flex;
+  min-height: 68px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+  border-radius: 0;
+  padding: 12px 22px;
+  background: var(--background);
+}
+
+.account-import-dialog [data-slot="dialog-footer"] :is([data-slot="button"], [data-slot="dialog-close"]) {
+  height: 38px;
+  min-width: 88px;
+  padding-inline: 17px;
+}
+
+.account-import-dialog [data-slot="dialog-footer"] [data-slot="button"] {
+  min-width: 100px;
+}
+
+@media (width >= 48rem) {
+  .account-summary-grid {
+    grid-template-columns: minmax(0, 1.43fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .account-import-dialog [data-slot="tabs-trigger"] {
+    padding-inline: 7px;
+  }
+
+  .account-summary-grid {
+    gap: 8px;
+  }
+
+  .account-summary {
+    padding-left: 10px;
+  }
+
+  .account-summary-total {
+    padding-left: 20px;
+  }
+
+  .account-summary-total::before {
+    left: 7px;
+  }
+
+  .account-summary-icon {
+    right: 10px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (width < 80rem) {
+  .framedock-accounts {
+    --account-mobile-control-height: 28px;
+  }
+
+  .account-mobile-toolbar :is(form label, [data-slot="select-trigger"], [data-slot="button"]) {
+    min-height: var(--account-mobile-control-height);
+    max-height: var(--account-mobile-control-height);
+  }
+
+  .framedock-accounts[data-mobile-pagination="true"] {
+    padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .account-summary-grid {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .account-summary {
+    min-height: 79px;
+    gap: 8px;
+    padding-right: 36px;
+  }
+
+  .account-summary-total {
+    padding-right: 11px;
+  }
+
+  .account-summary dd {
+    gap: 10px;
+  }
+
+  .account-status-bar {
+    height: 5px;
+  }
+
+  .account-mobile-toolbar {
+    margin-bottom: 14px;
+  }
+
+  .account-mobile-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .account-mobile-search form,
+  .account-mobile-search form label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .account-mobile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    scroll-margin-top: 64px;
+  }
+
+  .account-mobile-list {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .account-mobile-list > li {
+    border-top: 1px solid var(--border);
+  }
+
+  .account-mobile-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    min-height: 67px;
+    gap: 8px;
+    padding: 9px 0 9px 4px;
+  }
+
+  .account-mobile-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+
+  .account-mobile-meta > :last-child {
+    border-left: 1px solid var(--border);
+    padding-left: 10px;
+  }
+
+  .account-mobile-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0 4px 12px;
+    padding: 10px;
+    background: var(--muted);
+    font-size: 12px;
+  }
+
+  .account-mobile-details dt,
+  .account-mobile-message {
+    color: var(--muted-foreground);
+  }
+
+  .account-mobile-details dd {
+    overflow-wrap: anywhere;
+  }
+
+  .account-mobile-message {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding: 28px 8px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+}

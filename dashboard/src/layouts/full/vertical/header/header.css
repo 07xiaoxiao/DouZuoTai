@@ -1,0 +1,21 @@
+@media (width < 80rem) {
+  html:has(.framedock-dashboard-header) {
+    scrollbar-width: none;
+  }
+
+  .framedock-dashboard-shell {
+    --dashboard-header-height: calc(48px + env(safe-area-inset-top, 0px));
+    padding-block-start: var(--dashboard-header-height);
+  }
+
+  .framedock-dashboard-shell > .framedock-dashboard-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: var(--dashboard-header-height);
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+
+  .framedock-dashboard-header > nav { height: 100%; }
+  .framedock-dashboard-header button:active { translate: none; }
+}

@@ -1,0 +1,24 @@
+.cn-sheet-content.admin-edit-sheet[data-slot="sheet-content"][data-side="right"] {
+  inset: 65px 8px 8px auto;
+  width: min(480px, 100vw);
+  max-width: none;
+  height: auto;
+  gap: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.cn-sheet-overlay.admin-edit-sheet-overlay[data-slot="sheet-overlay"] {
+  top: 65px;
+  backdrop-filter: none;
+}
+
+.cn-sheet-content.admin-edit-sheet.admin-edit-sheet-wide[data-slot="sheet-content"][data-side="right"] {
+  width: min(560px, 100vw);
+}
+
+@media (max-width: 639px) {
+  .cn-sheet-content.admin-edit-sheet[data-slot="sheet-content"][data-side="right"] { inset: 0 0 0 auto; }
+  .cn-sheet-overlay.admin-edit-sheet-overlay[data-slot="sheet-overlay"] { top: 0; }
+}

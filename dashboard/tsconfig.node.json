@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true
+  },
+  "include": [
+    "vite.config.ts", "local*.ts", "src/lib/muse-api-test.ts", "src/lib/muse-admin.ts",
+    "src/context/language/locale.ts", "src/context/language/english.ts", "src/context/language/english-douyin.ts",
+    "src/lib/role-permissions.ts", "src/lib/framedock-extension.ts", "src/lib/douyin-admin.ts", "src/lib/douyin-features.ts", "src/lib/douyin-operations.json", "src/lib/desktop-bridge.ts", "src/lib/product-brand.ts",
+    "src/layouts/full/vertical/sidebar/management-menu.ts", "src/layouts/full/vertical/sidebar/sidebaritems.ts"
+  ]
+}

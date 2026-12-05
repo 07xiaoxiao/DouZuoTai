@@ -1,0 +1,37 @@
+.admin-list :is(th, td).admin-list-actions-heading {
+  text-align: end;
+  padding-inline-end: 26px;
+}
+
+.admin-list td.admin-list-actions-cell {
+  padding-inline: 0 16px;
+}
+
+.admin-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.admin-list .admin-list-actions > :is(button, a),
+.admin-list .admin-list-action-slot > button {
+  justify-content: flex-end;
+  padding-inline: 6px 9px;
+}
+
+.admin-list .admin-list-actions > span,
+.admin-list .admin-list-action-slot > span {
+  justify-content: flex-end;
+  padding-inline: 7px 10px;
+  text-align: end;
+}
+
+.admin-list-actions > .admin-list-action-slot {
+  flex: 0 0 64px;
+  min-inline-size: 0;
+}
+
+.admin-list-action-slot > :is(button, span) {
+  display: inline-flex;
+  width: 100%;
+}

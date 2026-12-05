@@ -19,7 +19,7 @@ namespace DouyinClient
 
     internal sealed class DesktopRuntime : IDisposable
     {
-        public const string Origin = "https://dycli.axiomcloud.cn";
+        public const string Origin = DesktopBuild.Origin;
         public readonly string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DouyinCliDesktop");
         private string OwnerSetupPath { get { return Path.Combine(Home, "owner-setup.dat"); } }
         private static readonly HttpClient SessionHttp = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })

@@ -1,0 +1,62 @@
+[data-desktop-drag] {
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
+}
+
+[data-desktop-drag] :is([data-desktop-no-drag], a, button, input, select, textarea, [role="button"], [contenteditable="true"]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+html:has(.desktop-dashboard),
+.desktop-dashboard {
+  overflow: hidden;
+}
+
+.desktop-dashboard {
+  height: 100dvh;
+}
+
+.desktop-dashboard .framedock-dashboard-shell {
+  padding-block-start: 0;
+}
+
+.desktop-dashboard .framedock-dashboard-shell > .framedock-dashboard-header {
+  position: relative;
+  inset: auto;
+  flex: none;
+}
+
+.app-scroll > .simplebar-track {
+  background: transparent;
+}
+
+.app-scroll > .simplebar-track.simplebar-vertical {
+  right: 2px;
+  width: 8px;
+}
+
+.app-scroll > .simplebar-track .simplebar-scrollbar::before {
+  background: color-mix(in srgb, var(--foreground) 42%, transparent);
+  border-radius: 999px;
+}
+
+.app-scroll > .simplebar-track .simplebar-scrollbar.simplebar-visible::before {
+  opacity: 1;
+}
+
+@media (width >= 80rem) {
+  .desktop-dashboard [data-slot="sidebar-inset"] {
+    margin: 0 !important;
+    box-shadow: none;
+  }
+
+  .desktop-dashboard [data-slot="sidebar-container"] {
+    padding: 0;
+  }
+
+  .desktop-dashboard [data-slot="sidebar-inner"] {
+    border-width: 0 1px 0 0;
+  }
+}

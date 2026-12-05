@@ -1,0 +1,53 @@
+.douyin-management { min-width: 0; }
+.douyin-management-toolbar :is(label, [data-slot='button'], [data-slot='select-trigger']),
+.douyin-management :is([data-slot='alert'], [data-slot='badge']),
+body:has(.douyin-management) [data-slot='select-content'] { border-radius: 0; }
+.douyin-management .admin-list tbody tr { height: 36px; }
+.douyin-management .admin-list td[colspan] { height: 34px; padding-block: 4px; }
+.douyin-management .admin-list td { overflow-wrap: anywhere; }
+
+.douyin-feature-page { min-width: 0; }
+.douyin-feature-filter { flex: 0 0 auto; }
+.douyin-feature-inline-input { width: 148px; border-radius: 0; }
+.douyin-feature-page .douyin-management-toolbar .douyin-account-select { max-width: 16rem; }
+.douyin-feature-page .douyin-management-toolbar .douyin-account-select [data-slot='select-value'] {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.douyin-feature-status { margin: -4px 0 8px; color: var(--muted-foreground); font-size: 12px; }
+
+.douyin-feature-form {
+  display: grid;
+  max-width: 42rem;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.douyin-feature-form h2 { font-size: 14px; font-weight: 600; }
+.douyin-feature-form p { color: var(--muted-foreground); font-size: 12px; }
+.douyin-feature-field { display: grid; min-width: 0; gap: 6px; }
+.douyin-feature-field [data-slot='select-trigger'] { width: fit-content; min-width: 128px; border-radius: 0; }
+.douyin-feature-textarea { min-height: 88px; resize: vertical; border-radius: 0; }
+
+@media (width < 80rem) {
+  .douyin-management[data-mobile-pagination='true'] { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .douyin-management-toolbar form { flex: 1 1 auto; }
+  .douyin-management-toolbar form label { flex: 1 1 180px; width: auto; }
+  .douyin-management-toolbar :is(label, [data-slot='button'], [data-slot='select-trigger']) { height: 28px; }
+  .douyin-feature-page .douyin-management-toolbar form { flex-basis: 100%; }
+  .douyin-feature-page .douyin-management-toolbar form > label { flex-basis: 100%; }
+  .douyin-feature-inline-input { height: 28px; width: min(148px, 80vw); }
+  .douyin-feature-page .douyin-management-toolbar .douyin-account-select { max-width: min(16rem, 84vw); }
+  .douyin-feature-form { padding: 12px; }
+  .douyin-mobile-list { border: 1px solid var(--border); }
+  .douyin-mobile-list li { display: grid; gap: 6px; padding: 8px 10px; }
+  .douyin-mobile-list li + li { border-top: 1px solid var(--border); }
+  .douyin-mobile-row-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .douyin-mobile-list dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; font-size: 12px; }
+  .douyin-mobile-list dt { color: var(--muted-foreground); }
+  .douyin-mobile-list dd { overflow-wrap: anywhere; }
+}

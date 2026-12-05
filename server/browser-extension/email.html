@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameDock · 导入 Muse</title>
+  <style>
+    :root { font: 16px/1.6 system-ui, sans-serif; color-scheme: light dark; }
+    main { max-width: 34rem; margin: 4rem auto; padding: 0 1.25rem; }
+    h1 { font-size: 1.4rem; }
+    button { font: inherit; padding: .45rem .8rem; margin: .25rem .4rem .25rem 0; }
+    #email { overflow-wrap: anywhere; font-weight: 600; }
+  </style>
+  <script src="email.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Muse 已登录</h1>
+    <p>可以从当前 Meta 账户读取邮箱。确认它是本次登录 Muse 使用的邮箱后，才会发送给 FrameDock。</p>
+    <p id="email" hidden></p>
+    <p id="status" role="status"></p>
+    <button id="read" type="button">读取 Meta 邮箱</button>
+    <button id="confirm" type="button" hidden>确认并保存邮箱</button>
+    <button id="skip" type="button">仅导入 Muse 会话</button>
+  </main>
+</body>
+</html>

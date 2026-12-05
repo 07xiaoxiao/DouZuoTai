@@ -1,0 +1,17 @@
+.records-toolbar {
+  padding-bottom: 12px;
+}
+
+.records-page .records-toolbar :is(label, [data-slot="button"], [data-slot="select-trigger"]),
+body:has(.records-page) [data-slot="select-content"] {
+  border-radius: 0;
+}
+
+.records-page .admin-list tbody tr {
+  height: 36px;
+}
+
+.records-page .admin-list td[colspan] {
+  height: 34px;
+  padding-block: 4px;
+}

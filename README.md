@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://dycli.axiomcloud.cn/admin/login/">在线预览</a> ·
   <a href="https://github.com/07xiaoxiao/DouZuoTai/releases/latest">下载 Windows 版</a> ·
-  <a href="#从源码构建">从源码构建</a> · <a href="#许可证">MIT 许可证</a>
+  <a href="#自部署后端">自部署后端</a> · <a href="#许可证">MIT 许可证</a>
 </p>
 
 ## 使用方法
@@ -40,7 +40,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 构建脚本会从 NuGet 下载固定版本的 WebView2 SDK 并核对 SHA-256。输出位于 `artifacts/`，包含 Windows ZIP 和更新清单。也可以通过 `-WebView2Package` 指定已下载的同版本 SDK。
 
-此仓库包含 Windows 客户端源码和构建脚本。客户端默认连接 [抖作台线上工作台](https://dycli.axiomcloud.cn/admin/login/)，网页及服务端源码不在此仓库。抖音接口能力随官方调整，实际可用性取决于官方 CLI 版本和账号授权。
+客户端默认连接 [抖作台线上工作台](https://dycli.axiomcloud.cn/admin/login/)。自建实例可在构建时指定自己的 HTTPS 地址：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -BackendOrigin 'https://douzuotai.example.com'
+```
+
+抖音接口能力随官方调整，实际可用性取决于官方 CLI 版本和账号授权。
+
+## 自部署后端
+
+- `dashboard/` 包含 React 网页和 Node.js 后端，处理登录、设备绑定、公告、权限和抖音任务派发。
+- `server/` 包含 Python 媒体服务，用于媒体库及兼容的 Muse 接口。
+- 授权和抖音命令仍在绑定设备上运行。服务器不需要安装抖音 CLI。
+
+部署需要 Node.js 22.13+、Python 3.11+ 和 HTTPS 反向代理。参见 [后端部署说明](deploy/README.md)。
 
 ## 许可证
 

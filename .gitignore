@@ -4,5 +4,16 @@
 /obj/
 *.log
 .env*
+!.env.example
+node_modules/
+dist/
+dist-ssr/
+dist-desktop/
+dist-admin-setup/
+.local-data/
+*.tsbuildinfo
+__pycache__/
+.venv/
+/server/data/
 *.dat
 *.sqlite*

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "FrameDock Muse 登录助手",
+  "version": "1.1.0",
+  "description": "从 FrameDock 打开 Muse 登录窗口，登录成功后导入当前账号。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzDcBXFS5CxnYKycR3bP6HdwGmvEZgF+V1ZqeO4CPB04yPezHbw9NmLwad42rTTAnhRWX22fdUvg1T/I8Rz9MgBubIuD37fBxiyuGa2pxmSCG1K472zjU2fsvm7RF8lP9IxOdmnrq6kkZM8PI/rDz0p8fO/duI71ztKUzg5u0vr6oLWGlsRAq2bOcVPr8cDpHp5v0epIOPkvNk4t60nrXDsRvWmuS5Qr96ivJ2tzf6WkAOR6easPOVzZZ8fyUTBetAD10irmiNDAHw3m97SXUB/Z1t1FTqZUTLj6NvqLn0ZDUct/AaTrFoCQr3LYQQtyaGv3HhqavF9r10be5kcpnAQIDAQAB",
+  "permissions": ["cookies", "storage", "alarms", "scripting"],
+  "host_permissions": ["https://muse.ai/*", "https://muse.acctt.top/*"],
+  "optional_host_permissions": ["https://accountscenter.meta.com/*"],
+  "externally_connectable": { "matches": ["https://muse.acctt.top/*"] },
+  "background": { "service_worker": "background.js" }
+}

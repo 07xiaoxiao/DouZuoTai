@@ -1,0 +1,65 @@
+@media (width < 80rem) {
+  .roles-mobile-list > li {
+    display: grid;
+    gap: 7px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  .roles-mobile-list > li:first-child { padding-top: 8px; }
+  .roles-mobile-heading, .roles-mobile-controls, .roles-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .roles-mobile-heading { flex-wrap: wrap; }
+  .roles-mobile-heading strong { font-size: 15px; font-weight: 650; }
+  .roles-mobile-heading code, .roles-mobile-list p { color: var(--muted-foreground); font-size: 12px; }
+  .roles-mobile-controls { justify-content: space-between; font-size: 12px; }
+  .roles-mobile-message { padding: 16px 0; color: var(--muted-foreground); text-align: center; font-size: 13px; }
+
+  .cn-sheet-content.admin-edit-sheet.role-edit-sheet[data-slot="sheet-content"][data-side="right"] {
+    inset: 0 0 0 auto;
+    width: min(560px, 100%);
+    overflow: hidden;
+    border: 0;
+    box-shadow: none;
+  }
+  .role-edit-sheet [data-slot="sheet-header"] {
+    flex: none;
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+    border-bottom: 1px solid var(--border);
+    padding: calc(7px + env(safe-area-inset-top, 0px)) 16px 7px;
+  }
+  .role-edit-sheet [data-slot="sheet-close"] { border-radius: 0; }
+  .role-edit-sheet .role-edit-body { gap: 16px; padding: 16px; }
+  .role-edit-sheet .role-edit-body :is([data-slot="input"], [data-slot="textarea"]) { border-radius: 0; }
+  .role-edit-sheet [data-slot="sheet-footer"] {
+    flex: none;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .role-edit-sheet textarea { min-height: 48px; }
+  .role-permission-matrix table { min-width: 0; table-layout: fixed; font-size: 12px; }
+  .role-permission-matrix thead th { overflow-wrap: anywhere; }
+  .role-permission-matrix thead th:not(:first-child) { width: 18%; line-height: 1.2; }
+  .role-permission-matrix th[scope="row"] { padding: 8px 4px 8px 24px; overflow-wrap: anywhere; }
+  .role-permission-matrix th[scope="row"] small { display: block; margin-inline-start: 0; }
+  .role-permission-matrix [data-slot="checkbox"]:not([data-checked], :disabled, [aria-disabled="true"]) {
+    border-color: var(--muted-foreground);
+  }
+  .role-permission-matrix [data-slot="checkbox"]::after { inset-inline: -9px; }
+}
+.roles-page [data-slot="table-container"] {
+  overflow: clip;
+}
+
+.roles-table td.role-text-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  padding-block: 12px;
+}
+
+.cn-sheet-content.admin-edit-sheet.role-edit-sheet[data-slot="sheet-content"][data-side="right"] {
+  overflow: hidden;
+}

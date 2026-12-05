@@ -1,0 +1,291 @@
+.api-test-page {
+  min-width: 0;
+  background: var(--background);
+}
+
+.api-test-page [data-slot="tabs"] {
+  display: grid;
+  gap: 30px;
+}
+
+.api-test-page [data-slot="tabs-list"] {
+  display: flex;
+  width: 100%;
+  height: 46px;
+  justify-content: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+
+.api-test-page [data-slot="tabs-trigger"] {
+  height: 100%;
+  flex: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.api-test-page [data-slot="tabs-trigger"][data-active] {
+  border-bottom-color: var(--foreground);
+  font-weight: 650;
+}
+
+.api-test-page [data-slot="tabs-trigger"]::after { display: none; }
+
+.api-test-page :is([data-slot="tabs-trigger"], [data-slot="button"], [data-slot="textarea"]) {
+  border-radius: 0;
+}
+
+.api-test-page [data-slot="tabs-content"] { min-width: 0; }
+.api-test-page [data-slot="tabs-content"][inert] { display: none; }
+
+.api-test-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.api-test-panel {
+  display: flex;
+  min-width: 0;
+  min-height: 374px;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--background);
+  font-size: 14px;
+}
+
+.api-test-panel-header {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 17px;
+}
+
+.api-test-panel-header h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.api-test-request-body { display: contents; }
+
+.api-test-response-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.api-test-response-actions > [role="status"]:empty { display: none; }
+
+.api-test-properties > div {
+  display: grid;
+  min-height: 57px;
+  grid-template-columns: minmax(86px, 24%) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 22px;
+}
+
+.api-test-properties dt { font-weight: 600; }
+.api-test-properties dd { min-width: 0; overflow-wrap: anywhere; }
+
+.api-test-method {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.api-test-method code:first-child {
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+}
+
+.api-test-input {
+  display: grid;
+  gap: 8px;
+  padding: 16px 22px;
+}
+
+.api-test-input textarea {
+  min-height: 92px;
+  field-sizing: fixed;
+  resize: vertical;
+}
+
+.api-test-task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0 22px 14px;
+  color: var(--muted-foreground);
+}
+
+.api-test-footer {
+  display: flex;
+  min-height: 60px;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 10px 14px;
+}
+
+.api-test-footer [data-slot="button"],
+.api-test-panel-header [data-slot="button"] {
+  height: 34px;
+  padding-inline: 14px;
+}
+
+.api-test-status {
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.api-test-status[data-tone="success"] {
+  background: color-mix(in oklab, #2b9a43 12%, var(--background));
+  color: #247237;
+}
+
+.api-test-status[data-tone="error"] {
+  background: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  color: var(--destructive);
+}
+
+.api-test-response {
+  min-width: 0;
+  padding: 16px;
+}
+
+.api-test-response :is(.api-test-json, .api-test-empty) {
+  min-height: 220px;
+  max-height: 265px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  padding: 12px;
+  background: color-mix(in oklab, var(--muted) 68%, var(--background));
+}
+
+.api-test-json {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.api-test-json .hljs-string { color: #247237; }
+.api-test-empty { color: var(--muted-foreground); }
+.dark :is(.api-test-json .hljs-string, .api-test-status[data-tone="success"]) { color: #79d691; }
+
+@media (min-width: 1080px) {
+  .api-test-grid { grid-template-columns: minmax(0, 0.43fr) minmax(0, 0.57fr); }
+}
+
+@media (width < 80rem) {
+  .api-test-page [data-slot="tabs"] { gap: 22px; }
+
+  .api-test-page [data-slot="tabs-list"] {
+    height: 49px;
+    gap: 4px;
+  }
+
+  .api-test-page [data-slot="tabs-trigger"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 7px;
+  }
+
+  .api-test-grid { gap: 24px; }
+
+  .api-test-panel {
+    min-height: 0;
+    border: 0;
+  }
+
+  .api-test-panel-header {
+    min-height: 0;
+    margin-bottom: 12px;
+    border: 0;
+    padding: 0;
+  }
+
+  .api-test-panel-header h2 { line-height: 1.4; }
+
+  .api-test-request-body {
+    display: block;
+    min-width: 0;
+    border: 1px solid var(--border);
+  }
+
+  .api-test-properties,
+  .api-test-input,
+  .api-test-task,
+  .api-test-footer {
+    margin-inline: 12px;
+  }
+
+  .api-test-properties > div {
+    min-height: 37px;
+    grid-template-columns: minmax(64px, 24%) minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  .api-test-properties dt,
+  .api-test-input label {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .api-test-properties dd code { font-size: 13px; }
+  .api-test-method { gap: 4px 8px; }
+  .api-test-method code:first-child { border: 0; padding: 0; }
+
+  .api-test-input { padding: 10px 0 14px; }
+  .api-test-input textarea { min-height: 60px; font-size: 16px; }
+  .api-test-task { padding: 0 0 10px; }
+  .api-test-task code { overflow-wrap: anywhere; }
+
+  .api-test-footer {
+    min-height: 46px;
+    padding: 8px 0;
+  }
+
+  .api-test-request-body:not(:has(.api-test-input)) .api-test-footer { border-top: 0; }
+
+  .api-test-footer [data-slot="button"],
+  .api-test-panel-header [data-slot="button"] {
+    height: 28px;
+    padding-inline: 10px;
+  }
+
+  .api-test-response-actions { gap: 4px 8px; }
+  .api-test-status[data-tone] { padding: 0; background: transparent; }
+  .api-test-response { padding: 0; }
+
+  .api-test-response :is(.api-test-json, .api-test-empty) {
+    min-height: 88px;
+    max-height: 310px;
+  }
+
+  .api-test-json,
+  .api-test-json code {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap !important;
+  }
+
+  .api-test-json { font-size: 12px; }
+  .api-test-json .hljs-attr { color: #9b2340; }
+  .api-test-json .hljs-string { color: #125aa1; }
+  .dark .api-test-json .hljs-attr { color: #f4a1aa; }
+  .dark .api-test-json .hljs-string { color: #a6cbff; }
+}

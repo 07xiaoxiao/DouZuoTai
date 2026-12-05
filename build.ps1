@@ -1,10 +1,18 @@
 param(
-    [string] $WebView2Package
+    [string] $WebView2Package,
+    [string] $BackendOrigin = 'https://dycli.axiomcloud.cn'
 )
 
 $ErrorActionPreference = 'Stop'
 $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
 if ($version -notmatch '^\d{1,4}\.\d{1,4}\.\d{1,4}$') { throw 'VERSION must contain a three-part version number.' }
+$backendUri = $null
+if (-not [Uri]::TryCreate($BackendOrigin, [UriKind]::Absolute, [ref]$backendUri) -or
+    $backendUri.Scheme -ne 'https' -or $backendUri.AbsolutePath -ne '/' -or $backendUri.UserInfo -or $backendUri.Query -or $backendUri.Fragment) {
+    throw 'BackendOrigin must be an HTTPS origin without a path, query, or credentials.'
+}
+$origin = $backendUri.GetLeftPart([UriPartial]::Authority)
+if ($origin -notmatch '^https://[A-Za-z0-9.\-\[\]:]+$') { throw 'Use an ASCII or Punycode hostname.' }
 
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler is required.' }
@@ -57,6 +65,7 @@ try {
 try {
     $versionSource = Join-Path $scratch 'AssemblyVersion.cs'
     Set-Content -LiteralPath $versionSource -Encoding Ascii -Value ('[assembly: System.Reflection.AssemblyFileVersion("' + $version + '.0")]')
+    Add-Content -LiteralPath $versionSource -Encoding Ascii -Value ('namespace DouyinClient { internal static class DesktopBuild { public const string Origin = "' + $origin + '"; } }')
     $installer = Join-Path $scratch 'Update.exe'
     $updateFiles = Join-Path $source 'DesktopUpdateFiles.cs'
     & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$installer" /reference:System.Windows.Forms.dll $updateFiles (Join-Path $source 'DesktopUpdateInstaller.cs')

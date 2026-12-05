@@ -1,0 +1,58 @@
+@media (width < 80rem) {
+  .people-mobile { min-width: 0; scroll-margin-top: 48px; }
+  .people-mobile[data-mobile-pagination="true"] { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .people-mobile-toolbar { display: grid; gap: 9px; margin-bottom: 12px; }
+  .people-mobile-search, .people-mobile-filter, .people-row-heading, .people-row-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .people-mobile-search form { flex: 1; min-width: 0; }
+  .people-mobile-search label {
+    display: flex;
+    height: 28px;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    padding-inline: 9px;
+  }
+  .people-mobile-search label:focus-within { outline: 1px solid var(--ring); }
+  .people-mobile-search svg { width: 15px; flex: none; }
+  .people-mobile-search label svg { color: var(--muted-foreground); }
+  .people-mobile-search input {
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .people-mobile-filter [data-slot="select-trigger"], .people-row-heading button { border-radius: 0; }
+  .people-mobile-filter > span { color: var(--muted-foreground); font-size: 12px; }
+  .people-mobile-list { border-top: 1px solid var(--border); }
+  .people-mobile-list > li {
+    display: grid;
+    gap: 5px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .people-row-heading strong { min-width: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
+  .people-row-heading button { flex: none; }
+  .people-row-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 3px 12px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .people-row-details dd { overflow-wrap: anywhere; }
+  .people-row-meta { flex-wrap: wrap; font-size: 12px; }
+  .people-row-meta time { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .people-mobile-message {
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    text-align: center;
+  }
+}
