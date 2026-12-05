@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Activity, CliStatus, Device, DouyinAccount, DouyinWork, Invitation, Overview, WorksQuery } from './src/lib/douyin-admin';
 import { douyinOperations, isFeatureGroup, normalizeFeatureFields, type FeatureRow } from './src/lib/douyin-features';
-import { readJsonBody } from './localMuseAdmin';
+import { readJsonBody } from './localHttp';
 
 const day = 86_400_000;
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');

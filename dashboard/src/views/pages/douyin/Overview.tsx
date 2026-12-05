@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowUpRight, CircleAlert, CircleOff, Monitor, Radio, Re
 import { Button } from '@/components/ui/button';
 import { douyinRequest, type Overview } from '@/lib/douyin-admin';
 import { FetchError } from './shared';
-import '../usage-stats/usage-stats.css';
+import './overview.css';
 
 const metrics = [
   { key: 'devices', title: tr('设备总数'), path: '/admin/devices', icon: Monitor },

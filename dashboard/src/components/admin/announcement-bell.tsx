@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { announcementsPath, fetchAnnouncements, type Announcement } from '@/lib/announcements';
-import { formatAdminTime, museRequest } from '@/lib/muse-admin';
+import { formatAdminTime, adminRequest } from '@/lib/admin-request';
 
 export function AnnouncementBell() {
   const { data, error, mutate } = useSWR(announcementsPath, fetchAnnouncements, { refreshInterval: 30_000 });
@@ -23,7 +23,7 @@ export function AnnouncementBell() {
     setSelected(undefined);
     if (notice.read || dismissed.has(notice.id)) return;
     setDismissed((ids) => new Set(ids).add(notice.id));
-    void museRequest(`${announcementsPath}/${notice.id}/read`, 'POST').then(() => void mutate())
+    void adminRequest(`${announcementsPath}/${notice.id}/read`, 'POST').then(() => void mutate())
       .catch((failure) => toast.error(failure.message));
   }
 

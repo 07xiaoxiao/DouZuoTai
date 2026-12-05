@@ -4,14 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
-export function MuseActionDialogFooter({ className, ...props }: ComponentProps<typeof DialogFooter>) {
+export function AdminActionDialogFooter({ className, ...props }: ComponentProps<typeof DialogFooter>) {
   return <DialogFooter {...props} className={cn(
     'max-sm:flex-row max-sm:justify-end max-sm:rounded-none! max-sm:py-3 max-sm:[&>button]:h-7! max-sm:[&>button]:min-w-18 max-sm:[&>button]:rounded-none! max-sm:[&>button]:text-xs',
     className,
   )} />;
 }
 
-export function MuseActionDialog({ title, description, children, action, close, destructive = false, button = tr("确认") }: {
+export function AdminActionDialog({ title, description, children, action, close, destructive = false, button = tr("确认") }: {
   title: string;
   description: string;
   children?: ReactNode;
@@ -54,12 +54,12 @@ export function MuseActionDialog({ title, description, children, action, close, 
             {children}
           </fieldset>}
           {message && <p role={failed ? 'alert' : 'status'} className={`mt-3 whitespace-pre-wrap break-words ${failed ? 'text-destructive' : 'text-muted-foreground'}`}>{message}</p>}
-          <MuseActionDialogFooter className={cn('rounded-none', children || message ? 'mt-4' : 'sm:mt-4')}>
+          <AdminActionDialogFooter className={cn('rounded-none', children || message ? 'mt-4' : 'sm:mt-4')}>
             <Button type="button" variant="outline" className="rounded-none" disabled={pending} onClick={close}>{tr("关闭")}</Button>
             <Button type="submit" variant={destructive ? 'destructive' : 'default'} className="rounded-none" disabled={pending}>
               {pending ? tr("处理中…") : button}
             </Button>
-          </MuseActionDialogFooter>
+          </AdminActionDialogFooter>
         </form>
       </DialogContent>
     </Dialog>

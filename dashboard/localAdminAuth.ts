@@ -1,26 +1,20 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
-import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { localPeople } from './localPeople';
 import { localAdminSessions } from './localAdminSessions';
 import { localAdminOAuth } from './localAdminOAuth';
 import { createEmailAuth, normalizeEmail } from './localEmailAuth';
-import { localMuseLogin } from './localMuseLogin';
-import { localMuseApiTest } from './localMuseApiTest';
-import { museApiTestEndpoint } from './src/lib/muse-api-test';
-import { forwardMuseAdmin, museHeaders, observeLocalAudit, readJsonBody } from './localMuseAdmin';
 import { businessMenuId, editableMenus, type MenuSettings } from './src/layouts/full/vertical/sidebar/management-menu';
 import { isDouyinAgentPath, localDouyin } from './localDouyin';
 import { douyinAdmin } from './src/lib/douyin-admin';
 import { canAccessRoleMenu, validRolePermissions } from './src/lib/role-permissions';
 import { pagePermissionFor } from './localAdminPermissions';
+import { readJsonBody } from './localHttp';
+import { localMedia } from './localMedia';
 import { officialCliVersion } from './localOfficialCliRelease';
-import { museInternalOrigin } from './localMuseOrigin';
-import { localExtensionImport } from './localExtensionImport';
 
 const legacySessionName = 'framedock_local_session';
 const maxAge = 7 * 24 * 60 * 60;
@@ -35,85 +29,6 @@ function derivePasswordVerifier(password: string, salt: Uint8Array): Promise<Buf
   return new Promise((resolve, reject) => {
     scrypt(password, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
       (error, result) => error ? reject(error) : resolve(result));
-  });
-}
-
-async function loadMuseConfig() {
-  const config = parseEnv(await readFile(process.env.FRAMEDOCK_MUSE_ENV_FILE ?? resolve('../.env'), 'utf8'));
-  return { ...config, FRAMEDOCK_KEY: config.FRAMEDOCK_KEY ?? config.MUSE2API_KEY, HTTPS_PROXY: config.HTTPS_PROXY };
-}
-
-async function museClientKeys(req: IncomingMessage, keyId?: string, owner?: string) {
-  const config = await loadMuseConfig();
-  if (!config.FRAMEDOCK_KEY) return Response.json({ error: '本机 Muse2API Key 尚未配置。' }, { status: 503 });
-  const headers = museHeaders(config.FRAMEDOCK_KEY, owner);
-  let body: string | undefined;
-  if (req.method !== 'GET') {
-    if (req.headers['content-type']?.split(';', 1)[0] !== 'application/json') {
-      return Response.json({ error: '请求格式无效。' }, { status: 415 });
-    }
-    const chunks: Buffer[] = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > 4096) return Response.json({ error: '请求内容过长。' }, { status: 413 });
-      chunks.push(chunk);
-    }
-    body = Buffer.concat(chunks).toString('utf8');
-    headers['Content-Type'] = 'application/json';
-  }
-  return fetch(museInternalOrigin + '/admin/client-keys' + (keyId ? '/' + keyId : ''), {
-    method: req.method, headers, body, redirect: 'error', signal: AbortSignal.timeout(8000),
-  });
-}
-
-async function museAccounts(req: IncomingMessage, requireProxy: boolean, owner?: string) {
-  const config = await loadMuseConfig();
-  if (!config.FRAMEDOCK_KEY) throw new Error('Missing Muse2API key');
-  const headers = museHeaders(config.FRAMEDOCK_KEY, owner);
-  let body: string | undefined;
-  if (req.method === 'POST') {
-    if (req.headers['content-type'] !== 'application/json') return Response.json({ error: '请求格式无效。' }, { status: 415 });
-    let input: Record<string, unknown>;
-    try {
-      input = await readJsonBody(req);
-    } catch {
-      return Response.json({ error: '请求格式无效。' }, { status: 400 });
-    }
-    const batch = typeof input.batch === 'string' ? input.batch.trim() : '';
-    const label = input.label == null ? '' : typeof input.label === 'string' ? input.label.trim() : null;
-    if (batch ? batch.length > 180000 : (label === null || label.length > 254 ||
-        typeof input.cookie_header !== 'string' || !input.cookie_header.trim() || /[\r\n]/.test(input.cookie_header))) {
-      return Response.json({ error: '请检查账号邮箱和 Cookie 格式。' }, { status: 400 });
-    }
-    if (requireProxy && !config.HTTPS_PROXY) throw new Error('Missing Muse2API proxy');
-    body = JSON.stringify({
-      ...(batch ? { batch } : { label, cookie_header: String(input.cookie_header).trim() }),
-      probe_on_import: true,
-      ...(config.HTTPS_PROXY ? { proxy: { server: config.HTTPS_PROXY } } : {}),
-    });
-    headers['Content-Type'] = 'application/json';
-  }
-  const response = await fetch(museInternalOrigin + '/admin/accounts', {
-    method: req.method, headers, body, redirect: 'error', signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) {
-    if (req.method === 'POST' && response.status === 400) {
-      return Response.json({ error: '无法读取 Cookie，请检查格式。' }, { status: 400 });
-    }
-    throw new Error('Muse2API request failed');
-  }
-  const result = await response.json();
-  if (req.method === 'POST') return Response.json({ warning: Boolean(result.warning), count: result.count }, { status: 201 });
-  return Response.json({
-    accounts: result.accounts.map((account: Record<string, unknown>) => ({
-      id: account.id, label: account.label, enabled: account.enabled !== false, ok: account.ok ?? null,
-      meta_email: account.meta_email, remark: account.remark, last_imported_at: account.last_imported_at,
-      checking: account.checking === true,
-      created_at: account.created_at, expires_at: account.expires_at,
-      proxy: account.proxy, proxy_status: account.proxy_status, quota: account.quota,
-      expires_estimated: account.expires_estimated, last_used: account.last_used,
-    })),
   });
 }
 
@@ -140,6 +55,7 @@ export function createAdminMiddleware(environment: Record<string, string | undef
   }
   const secureCookie = publicOrigin ? '; Secure' : '';
   const stateDir = credentials.FRAMEDOCK_ADMIN_STATE_DIR ?? '.local-data';
+  const serveMedia = localMedia(credentials.DY_MEDIA_DIR || resolve(stateDir, 'media'));
   const douyin = localDouyin(resolve(stateDir, 'douyin.sqlite'));
   const sessions = localAdminSessions(resolve(stateDir, 'admin-sessions.sqlite'));
   const oauth = localAdminOAuth(credentials, Boolean(publicOrigin));
@@ -159,9 +75,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
   }
   if (expected) people.initialize();
   if (allowLocalOwner) people.claimLocalPasswordOwner();
-  const museLogin = localMuseLogin(loadMuseConfig);
-  const extensionImport = localExtensionImport(loadMuseConfig, (session) =>
-    canAccessRoleMenu(roleFor(session), '/admin/accounts', 'modify'));
   const emailSends = new Map<string, { failures: number; expiry: number }>();
   const emailVerifications = new Map<string, { failures: number; expiry: number }>();
   const passwordAttempts = new Map<string, { failures: number; expiry: number }>();
@@ -201,7 +114,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
   }
 
   function close() {
-    museLogin.close();
     sessions.close();
     people.close();
     douyin.close();
@@ -250,6 +162,9 @@ export function createAdminMiddleware(environment: Record<string, string | undef
         if (!people.startSession(personId, tokenHash, digest, issuedAt, expiresAt)) return false;
         if (tokenHash) sessions.remove(tokenHash);
       }
+      if (personId === undefined || isLocalOwner(personId)) {
+        res.once('finish', () => { try { sessions.audit('POST', '/local/login', '', res.statusCode); } catch {} });
+      }
       const cookie = sessionCookie(nextToken, maxAge);
       res.setHeader('Set-Cookie', additionalCookie ? [additionalCookie, cookie] : cookie);
       return true;
@@ -296,7 +211,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
       if (!registration && passwordVerifier && timingSafeEqual(passwordVerifier, digest(name + '\0' + secret))) {
         passwordAttempts.delete(client);
         issueSession();
-        observeLocalAudit(res, loadMuseConfig, 'POST', 'login');
         return respond(res, 204);
       }
       if (!memberAccountPattern.test(name) || secret.length < 8) {
@@ -326,7 +240,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
           passwordAttempts.delete(client);
         }
         if (!issueSession(undefined, personId)) return respond(res, 403, '该账号当前不可用，请联系管理员。');
-        observeLocalAudit(res, loadMuseConfig, 'POST', registration ? 'users' : 'login', registration ? String(personId) : '');
         return respond(res, registration ? 201 : 204);
       } finally {
         derivingPasswords--;
@@ -380,7 +293,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
           return respond(res, 403, '专用链接已失效或管理员已绑定。');
         }
         issueSession();
-        observeLocalAudit(res, loadMuseConfig, 'POST', 'login');
         return respond(res, 200);
       }
       const linkKey = input.linkOAuth === true ? req.headers.cookie?.match(/(?:^|;\s*)framedock_oauth_link=([a-f0-9]{64})(?:;|$)/)?.[1] : undefined;
@@ -406,7 +318,6 @@ export function createAdminMiddleware(environment: Record<string, string | undef
       if (!issueSession(clearLink, result.personId)) {
         return respond(res, 403, '该账号当前不可用，请联系管理员。');
       }
-      observeLocalAudit(res, loadMuseConfig, 'POST', result.status === 201 ? 'users' : 'login');
       return respond(res, result.status);
     }
     if (path === '/api/local-admin/oauth' || path.startsWith('/api/local-admin/oauth/')) {
@@ -474,14 +385,7 @@ export function createAdminMiddleware(environment: Record<string, string | undef
           if (personId === 'confirm-email' && email) return requestLink('member', email);
           return typeof personId === 'number' && issueSession(clearCookie, personId) ? 'signed-in' : 'inactive';
         },
-        recordLogin: () => observeLocalAudit(res, loadMuseConfig, 'POST', 'login'),
       });
-    }
-    if (path === '/api/local-admin/muse-extension-import' && publicOrigin) {
-      const response = await extensionImport.redeem(req);
-      res.statusCode = response.status;
-      response.headers.forEach((value, name) => res.setHeader(name, value));
-      return res.end(await response.text());
     }
     const configuredAdminSession = Boolean(tokenHash && sessions.has(tokenHash, now));
     const member = tokenHash && !configuredAdminSession ? people.memberSession(tokenHash, now) : undefined;
@@ -589,8 +493,17 @@ export function createAdminMiddleware(environment: Record<string, string | undef
     const permission = pagePermissionFor(path, req.method);
     if (permission) {
       if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if ((!administrator && /^\/api\/local-admin\/muse-admin\/apikey(?:\/|$)/.test(path)) ||
-          !canAccessRoleMenu(role, ...permission)) return respond(res, 403, '当前角色没有此菜单权限。');
+      if (!canAccessRoleMenu(role, ...permission)) return respond(res, 403, '当前角色没有此菜单权限。');
+    }
+    if (permission && permission[0] === '/admin/media') {
+      if (req.method === 'POST' && !sameOrigin) return respond(res, 403, '请求来源无效。');
+      return serveMedia(req, res, path, member?.owner ?? 'admin');
+    }
+    if (path === '/api/local-admin/activity/operations' && req.method === 'GET') {
+      if (!administrator) return respond(res, 403, '仅管理员可以查看后台操作记录。');
+      const query = new URLSearchParams(req.url?.split('?', 2)[1]);
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.end(JSON.stringify(sessions.listAudit(query.get('q') ?? '', query.get('result') ?? '', Number(query.get('page')))));
     }
     if (douyinPath) {
       if (!permission) return respond(res, 404, '接口不存在。');
@@ -638,120 +551,15 @@ export function createAdminMiddleware(environment: Record<string, string | undef
       return res.end(JSON.stringify({ ...snapshot, settings: Object.fromEntries(editableMenus
         .filter(({ id }) => Object.hasOwn(snapshot.settings, id)).map(({ id }) => [id, snapshot.settings[id]])) }));
     }
-    const museAdminPrefix = '/api/local-admin/muse-admin/';
-    if (path.startsWith(museAdminPrefix)) {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if (!permission) return respond(res, 404, '接口不存在。');
-      if (req.method !== 'GET' && !sameOrigin) return respond(res, 403, '请求来源无效。');
-      try {
-        const config = await loadMuseConfig();
-        if (!config.FRAMEDOCK_KEY) return respond(res, 503, '本机 Muse2API Key 尚未配置。');
-        const result = await forwardMuseAdmin(req, path.slice(museAdminPrefix.length - 1), config.FRAMEDOCK_KEY, member?.owner ?? 'admin');
-        res.statusCode = result.status;
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(await result.text());
-      } catch {
-        respond(res, 502, 'Muse2API 暂不可用，或操作已超时。请刷新状态后再重试。');
-      }
-      return;
-    }
-    if (path === '/api/local-admin/usage-stats') {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if (req.method !== 'GET') return respond(res, 405);
-      try {
-        const config = await loadMuseConfig();
-        if (!config.FRAMEDOCK_KEY) return respond(res, 503, '本机 Muse2API Key 尚未配置。');
-        const target = new URL(museInternalOrigin + '/admin/usage-stats');
-        const query = new URLSearchParams(req.url?.split('?')[1]);
-        for (const name of ['days', 'model', 'key_id']) {
-          const value = query.get(name);
-          if (value) target.searchParams.set(name, value);
-        }
-        const result = await fetch(target, {
-          headers: museHeaders(config.FRAMEDOCK_KEY, member?.owner ?? 'admin'),
-          redirect: 'error', signal: AbortSignal.timeout(8000),
-        });
-        const body = await result.text();
-        res.statusCode = result.status;
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-store');
-        res.end(body);
-      } catch {
-        respond(res, 502, 'Muse2API 暂不可用，请检查本机服务。');
-      }
-      return;
-    }
-    const clientKeyRoute = path.match(/^\/api\/local-admin\/client-keys(?:\/([a-f0-9]{32}))?$/);
-    if (clientKeyRoute) {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      const keyId = clientKeyRoute[1];
-      if (keyId ? req.method !== 'PATCH' : req.method !== 'GET' && req.method !== 'POST') return respond(res, 405);
-      if (req.method !== 'GET' && !sameOrigin) return respond(res, 403, '请求来源无效。');
-      try {
-        const result = await museClientKeys(req, keyId, member?.owner ?? 'admin');
-        const body = await result.text();
-        res.statusCode = result.status;
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(body);
-      } catch {
-        respond(res, 502, 'Muse2API 暂不可用，请检查本机服务。');
-      }
-      return;
-    }
-    if (path === museApiTestEndpoint) {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if (req.method !== 'POST') return respond(res, 405);
-      if (!sameOrigin) return respond(res, 403, '请求来源无效。');
-      const result = await localMuseApiTest(req, loadMuseConfig, () =>
-        canAccessRoleMenu(roleFor(tokenHash), '/admin/api-test', 'modify'), member?.owner ?? 'admin');
-      res.statusCode = result.status;
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(await result.text());
-      return;
-    }
-    if (path === '/api/local-admin/muse-login') {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if (publicOrigin) {
-        if (req.method !== 'GET' && !sameOrigin) return respond(res, 403, '请求来源无效。');
-        if (req.method === 'POST') {
-          const result = extensionImport.start(tokenHash, member?.owner ?? 'admin');
-          res.statusCode = result.status;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          return res.end(await result.text());
-        }
-        if (req.method !== 'GET' && req.method !== 'DELETE') return respond(res, 405);
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        return res.end(JSON.stringify(req.method === 'DELETE' ? extensionImport.cancel(tokenHash) : extensionImport.status(tokenHash)));
-      }
-      if (req.method !== 'GET' && !sameOrigin) return respond(res, 403, '请求来源无效。');
-      const result = await museLogin.handle(req.method ?? '', tokenHash.toString('hex'), member?.owner ?? 'admin');
-      res.statusCode = result.status;
-      res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(await result.text());
-      return;
-    }
-    if (path === '/api/local-admin/muse-accounts') {
-      if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
-      if (req.method !== 'GET' && req.method !== 'POST') return respond(res, 405);
-      if (req.method === 'POST' && !sameOrigin) return respond(res, 403, '请求来源无效。');
-      try {
-        const result = await museAccounts(req, !publicOrigin, member?.owner ?? 'admin');
-        res.statusCode = result.status;
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.end(await result.text());
-      } catch {
-        return respond(res, 502, 'Muse2API 暂不可用，请检查本机服务。');
-      }
-      return;
-    }
     const peopleRoute = path.match(/^\/api\/local-admin\/(users|employees)(?:\/(\d+))?$/);
     if (peopleRoute) {
       if (!tokenHash || !signedIn) return respond(res, 401, '请先登录后台。');
       if (req.method !== 'GET' && !sameOrigin) {
         return respond(res, 403, '请求来源无效。');
       }
-      if (peopleRoute[1] === 'users' && req.method && ['POST', 'PATCH', 'DELETE'].includes(req.method)) {
-        observeLocalAudit(res, loadMuseConfig, req.method, 'users', peopleRoute[2]);
+      if (administrator && peopleRoute[1] === 'users' && req.method && ['POST', 'PATCH', 'DELETE'].includes(req.method)) {
+        const method = req.method;
+        res.once('finish', () => { try { sessions.audit(method, '/local/users', peopleRoute[2] ?? '', res.statusCode); } catch {} });
       }
       return people.handle(req, res, peopleRoute[1], peopleRoute[2]);
     }
@@ -759,14 +567,12 @@ export function createAdminMiddleware(environment: Record<string, string | undef
       return respond(res, 403, '请求来源无效。');
     }
     if (path === '/api/local-admin/logout') {
-      if (signedIn) observeLocalAudit(res, loadMuseConfig, 'POST', 'logout');
+      if (administrator) res.once('finish', () => { try { sessions.audit('POST', '/local/logout', '', res.statusCode); } catch {} });
       for (const value of new Set([token, legacyToken])) {
         if (!value) continue;
         const hash = sessionHash(value);
         sessions.remove(hash);
         people.removeSession(hash);
-        extensionImport.cancel(hash, true);
-        museLogin.cancelFor(hash.toString('hex'));
       }
       res.setHeader('Set-Cookie', sessionCookie('', 0));
       return respond(res, 204);

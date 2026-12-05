@@ -6,19 +6,19 @@ import { toast } from 'sonner';
 import useSWR from 'swr';
 import { AdminList } from '@/components/admin/admin-list';
 import { AdminListFilter, AdminListToolbar, AdminMobilePagination } from '@/components/admin/admin-list-toolbar';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TableCell } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { formatAdminTime, museAdmin, museRequest, museService } from '@/lib/muse-admin';
+import { formatAdminTime, adminRequest } from '@/lib/admin-request';
 import './media.css';
 
 type Media = { name: string; url?: string; thumbnail_url?: string; kind: 'image' | 'video'; bytes: number; mtime: number };
-const endpoint = museAdmin + '/media';
-const getMedia = (url: string) => museRequest<{ media: Media[] }>(url);
-const mediaUrl = (item: Media) => item.url || museService + '/v1/media/' + encodeURIComponent(item.name);
+const endpoint = '/api/local-admin/media';
+const getMedia = (url: string) => adminRequest<{ media: Media[] }>(url);
+const mediaUrl = (item: Media) => item.url || endpoint + '/file/' + encodeURIComponent(item.name);
 const previewUrl = (item: Media) => item.thumbnail_url || mediaUrl(item);
 const downloadUrl = (item: Media) => {
   const url = new URL(mediaUrl(item), window.location.origin);
@@ -206,10 +206,10 @@ export default function MediaPage() {
             : <img src={mediaUrl(preview)} alt={preview.name} className="mx-auto max-h-[70vh] max-w-full object-contain" />}
         </DialogContent>
       </Dialog>}
-      {canDelete && remove && <MuseActionDialog title={tr("删除媒体文件")} description={remove.length === 1
+      {canDelete && remove && <AdminActionDialog title={tr("删除媒体文件")} description={remove.length === 1
         ? tr("将删除文件 ") + remove[0] + tr("，此操作不可撤销。") : tr("将删除所选 ") + remove.length + tr(" 个文件，此操作不可撤销。")}
         close={() => setRemove(undefined)} destructive action={async () => {
-          const result = await museRequest<{ removed: number; errors: string[] }>(endpoint + '/delete', 'POST', { names: remove });
+          const result = await adminRequest<{ removed: number; errors: string[] }>(endpoint + '/delete', 'POST', { names: remove });
           await mutate();
           if (result.errors.length) throw new Error(tr("已删除 ") + result.removed + tr(" 个文件。\n") + result.errors.join('\n'));
           setSelection((items) => items.filter((name) => !remove.includes(name)));

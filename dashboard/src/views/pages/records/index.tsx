@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { AdminList } from '@/components/admin/admin-list';
 import { AdminListFilter, AdminListToolbar, AdminMobilePagination } from '@/components/admin/admin-list-toolbar';
 import { TableCell } from '@/components/ui/table';
-import { formatAdminTime, museAdmin, museRequest } from '@/lib/muse-admin';
+import { formatAdminTime, adminRequest } from '@/lib/admin-request';
 import { productName } from '@/lib/product-brand';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { formatRecordCount, MobileRecordMessage, MobileRecordsToolbar, MobileRecordStatus, MobileRecordTime } from './mobile-records';
@@ -38,20 +38,10 @@ const layouts = {
 };
 const statusOptions = { success: tr("成功"), failure: tr("失败") };
 const pageSize = 20;
-const getRecords = (url: string) => museRequest<Result>(url);
+const getRecords = (url: string) => adminRequest<Result>(url);
 const operationNames: Record<string, string> = {
   'POST /local/login': tr('登录 {0}', [productName]), 'POST /local/logout': tr('退出 {0}', [productName]), 'POST /local/users': tr("新增用户"),
-  'PATCH /local/users': tr("编辑用户"), 'POST /admin/accounts': tr("导入账号"),
-  'PATCH /admin/accounts/{aid}': tr("修改账号设置"), 'DELETE /admin/accounts/{aid}': tr("删除账号"),
-  'POST /admin/accounts/{aid}/test': tr("检测账号会话"), 'POST /admin/accounts/{aid}/relogin': tr("重新验证账号"),
-  'POST /admin/accounts/{aid}/quota': tr("查询账号额度"), 'POST /admin/accounts/{aid}/proxy/test': tr("测试账号代理"),
-  'POST /admin/accounts/{aid}/cookies': tr("更新账号 Cookie"), 'POST /admin/accounts/{aid}/keepalive': tr("账号保活"),
-  'POST /admin/accounts/keepalive': tr("批量保活"), 'DELETE /admin/tasks/{tid}': tr("删除任务记录"),
-  'POST /admin/tasks/clear': tr("清空任务记录"), 'POST /admin/media/delete': tr("删除媒体文件"),
-  'DELETE /admin/media/{name}': tr("删除媒体文件"), 'PUT /admin/generation-queue': tr("修改排队时限"),
-  'GET /admin/apikey': tr("查看主 Key"), 'POST /admin/apikey/rotate': tr("轮换主 Key"),
-  'POST /admin/client-keys': tr("生成客户端 Key"), 'PATCH /admin/client-keys/{key_id}': tr("修改客户端 Key"),
-  'POST /admin/update/upgrade': tr("升级服务"), 'POST /admin/repo/pull': tr("更新服务"),
+  'PATCH /local/users': tr("编辑用户"), 'DELETE /local/users': tr("删除用户"),
 };
 
 export default function RecordsPage({ kind }: { kind: RecordKind }) {
@@ -69,7 +59,7 @@ export default function RecordsPage({ kind }: { kind: RecordKind }) {
   const empty = query || status ? tr("没有符合条件的记录") : tr('暂无{0}', [name]);
   const params = new URLSearchParams({ q: query.trim(), result: status, page: String(page) });
   const { data, error, isLoading, mutate } = useSWR(
-    museAdmin + '/activity/' + kind + '?' + params, getRecords, { refreshInterval: 8000, keepPreviousData: mobile },
+    '/api/local-admin/activity/' + kind + '?' + params, getRecords, { refreshInterval: 8000, keepPreviousData: mobile },
   );
   const currentPage = !isLoading ? data?.page ?? page : page;
   const pageCount = Math.max(1, Math.ceil((data?.total ?? 0) / pageSize));

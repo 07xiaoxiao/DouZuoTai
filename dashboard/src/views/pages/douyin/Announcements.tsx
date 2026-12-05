@@ -3,7 +3,7 @@ import { useRouteLoaderData } from 'react-router';
 import useSWR, { useSWRConfig } from 'swr';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { tr } from '@/context/language/locale';
 import { announcementsPath, announcementTypes, fetchAnnouncements, type Announcement } from '@/lib/announcements';
-import { museRequest } from '@/lib/muse-admin';
+import { adminRequest } from '@/lib/admin-request';
 import { ManagementList, Timestamp, type ListColumn } from './shared';
 
 export default function AnnouncementsPage() {
@@ -25,7 +25,7 @@ export default function AnnouncementsPage() {
   const { mutate: refreshAnnouncements } = useSWRConfig();
   const refresh = () => { void mutate(); void refreshAnnouncements(announcementsPath); };
   async function changeAnnouncement(path: string, method: string, payload: object) {
-    try { await museRequest(path, method, payload); }
+    try { await adminRequest(path, method, payload); }
     finally { refresh(); }
   }
   const columns: ListColumn<Announcement>[] = [
@@ -59,7 +59,7 @@ export default function AnnouncementsPage() {
       actions={canModify && <Button size="sm" onClick={() => setDraft({ id: crypto.randomUUID() })}>
         <Plus />{tr('发布公告')}
       </Button>} />
-    {draft && <MuseActionDialog title={tr(draft.notice ? '编辑公告' : '发布公告')} description={tr('普通公告显示在铃铛里，弹窗公告会在登录后的界面弹出。')}
+    {draft && <AdminActionDialog title={tr(draft.notice ? '编辑公告' : '发布公告')} description={tr('普通公告显示在铃铛里，弹窗公告会在登录后的界面弹出。')}
       button={tr(draft.notice ? '保存' : '发布公告')} close={() => setDraft(undefined)} action={async (fields) => {
         await changeAnnouncement(draft.notice ? `${endpoint}/${draft.id}` : endpoint, draft.notice ? 'PATCH' : 'POST', {
           id: draft.id, revision: draft.notice?.revision, title: fields.get('title'), body: fields.get('body'), kind: fields.get('kind'),
@@ -79,8 +79,8 @@ export default function AnnouncementsPage() {
       <div className="grid gap-1.5"><Label htmlFor="announcement-body">{tr('正文')}</Label>
         <Textarea id="announcement-body" name="body" required maxLength={2000} rows={6} defaultValue={draft.notice?.body} />
       </div>
-    </MuseActionDialog>}
-    {confirm && <MuseActionDialog title={tr(confirmTexts[0])} description={tr(confirmTexts[1], [confirm.notice.title])}
+    </AdminActionDialog>}
+    {confirm && <AdminActionDialog title={tr(confirmTexts[0])} description={tr(confirmTexts[1], [confirm.notice.title])}
       button={tr(confirmTexts[2])} destructive={confirm.action === 'delete'} close={() => setConfirm(undefined)} action={async () => {
         const remove = confirm.action === 'delete';
         await changeAnnouncement(`${endpoint}/${confirm.notice.id}`, remove ? 'DELETE' : 'PATCH', {

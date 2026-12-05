@@ -1,10 +1,5 @@
 import { getUiLanguage, tr } from '../context/language/locale';
-import { isDesktopClient } from './desktop-bridge';
-export const hostedFrameDock = typeof window !== 'undefined' && window.location.protocol === 'https:';
-export const museService = hostedFrameDock || isDesktopClient() ? window.location.origin : 'http://127.0.0.1:18610';
-export const museAdmin = '/api/local-admin/muse-admin';
-
-export async function museRequest<T>(path: string, method = 'GET', body: object = {}): Promise<T> {
+export async function adminRequest<T>(path: string, method = 'GET', body: object = {}): Promise<T> {
   const response = await fetch(path, method === 'GET' ? undefined : {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });

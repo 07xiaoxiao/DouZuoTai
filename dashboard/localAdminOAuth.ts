@@ -30,7 +30,6 @@ type Context = {
   setupTicket?: Buffer;
   finish: (account: { provider: Provider; identity: string; name: string; email?: string }, clearCookie: string, setupTicket?: Buffer) =>
     'signed-in' | 'inactive' | 'setup-expired' | 'setup-no-email' | 'owner-link' | 'member-link';
-  recordLogin: () => void;
 };
 
 const prefix = '/api/local-admin/oauth';
@@ -151,7 +150,6 @@ export function localAdminOAuth(
         const identity = createHash('sha256').update(JSON.stringify([provider, client.id, subject])).digest('hex');
         const name = provider === 'github' ? 'GitHub 用户' : 'Google 用户';
         const result = context.finish({ provider, identity, name, email }, clearCookie, flow.setupTicket);
-        if (result === 'signed-in') context.recordLogin();
         return redirect(res, '/admin/login/?oauth=' + result);
       } catch {
         return redirect(res, errorPage);

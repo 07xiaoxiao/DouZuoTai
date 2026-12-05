@@ -64,7 +64,7 @@ export function localAdminSessions(databasePath: string) {
           ('admin', '管理员', '管理抖作台的账号、设备及权限', 1),
           ('user', '用户', '普通业务用户', 1);
         UPDATE admin_roles SET description = '管理抖作台的账号、设备及权限'
-          WHERE code = 'admin' AND description = '管理 FrameDock 后台和 Muse 账号';
+          WHERE code = 'admin' AND description LIKE '管理 FrameDock 后台和 %账号';
         CREATE TABLE IF NOT EXISTS admin_role_permissions (
           code TEXT PRIMARY KEY,
           rules TEXT NOT NULL
@@ -78,6 +78,10 @@ export function localAdminSessions(databasePath: string) {
         CREATE INDEX IF NOT EXISTS admin_announcements_latest ON admin_announcements(published_at DESC);
         CREATE TABLE IF NOT EXISTS admin_announcement_reads (
           announcement_id TEXT NOT NULL, reader TEXT NOT NULL, PRIMARY KEY (announcement_id, reader)
+        ) STRICT;
+        CREATE TABLE IF NOT EXISTS admin_audit (
+          id INTEGER PRIMARY KEY, timestamp INTEGER NOT NULL, method TEXT NOT NULL,
+          path TEXT NOT NULL, target TEXT NOT NULL, status INTEGER NOT NULL
         ) STRICT;
       `);
       const announcementColumns = new Set(opened.prepare('PRAGMA table_info(admin_announcements)').all().map(({ name }) => name));
@@ -93,6 +97,22 @@ export function localAdminSessions(databasePath: string) {
   }
 
   return {
+    audit(method: string, path: string, target: string, status: number) {
+      database().prepare('INSERT INTO admin_audit(timestamp,method,path,target,status) VALUES (?,?,?,?,?)')
+        .run(Math.floor(Date.now() / 1000), method, path, target, status);
+    },
+    listAudit(query: string, result: string, page: number) {
+      const filter = `WHERE (?='' OR instr(method || ' ' || path || ' ' || target || ' ' || status, ?) > 0)
+        AND (? NOT IN ('success','failure') OR (?='success' AND status<400) OR (?='failure' AND status>=400))`;
+      const q = query.trim().slice(0, 100);
+      const args = [q, q, result, result, result];
+      const db = database();
+      const total = Number(db.prepare('SELECT count(*) n FROM admin_audit ' + filter).get(...args)?.n ?? 0);
+      const current = Number.isSafeInteger(page) ? Math.max(1, Math.min(page, Math.ceil(total / 20))) : 1;
+      const rows = db.prepare('SELECT *, 0 AS elapsed FROM admin_audit ' + filter + ' ORDER BY id DESC LIMIT 20 OFFSET ?')
+        .all(...args, (current - 1) * 20);
+      return { rows, total, page: current };
+    },
     announcements(reader: string, manage: boolean) {
       const rows = database().prepare(`
         SELECT a.id,a.title,a.body,a.kind,a.published_at AS publishedAt,a.published,a.revision,

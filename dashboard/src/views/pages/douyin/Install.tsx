@@ -4,7 +4,7 @@ import { useRouteLoaderData } from 'react-router';
 import useSWR from 'swr';
 import { ArrowUpRight, Copy, Download, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { MuseActionDialog, MuseActionDialogFooter } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog, AdminActionDialogFooter } from '@/components/admin/admin-action-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -73,19 +73,19 @@ function CreateInvitationDialog({ close, created }: { close: () => void; created
           <div className="flex flex-wrap gap-2 text-muted-foreground"><dt>{tr("有效期至")}</dt><dd><Timestamp value={result.expiresAt} /></dd></div>
         </dl>
         {error && <Alert variant="destructive" className="mt-3 rounded-none"><AlertDescription>{error}</AlertDescription></Alert>}
-        <MuseActionDialogFooter className="mt-4">
+        <AdminActionDialogFooter className="mt-4">
           <Button variant="outline" className="rounded-none" disabled={pending} onClick={close}>{tr("关闭")}</Button>
           <Button className="rounded-none" disabled={pending} onClick={() => void copy(result.code)}><Copy />{copied ? tr('已复制') : tr('复制绑定信息')}</Button>
-        </MuseActionDialogFooter>
+        </AdminActionDialogFooter>
       </div> : <form onSubmit={(event) => void generate(event)} autoComplete="off">
         <fieldset disabled={pending} className="grid gap-2">
           <Label htmlFor="invite-label">{tr("邀请名称")}</Label><Input autoFocus required maxLength={80} id="invite-label" name="label" className="rounded-none" />
         </fieldset>
         {error && <Alert variant="destructive" className="mt-3 rounded-none"><AlertDescription>{error}</AlertDescription></Alert>}
-        <MuseActionDialogFooter className="mt-4">
+        <AdminActionDialogFooter className="mt-4">
           <Button type="button" variant="outline" className="rounded-none" disabled={pending} onClick={close}>{tr("取消")}</Button>
           <Button type="submit" className="rounded-none" disabled={pending}>{pending ? tr('正在生成…') : tr('生成')}</Button>
-        </MuseActionDialogFooter>
+        </AdminActionDialogFooter>
       </form>}
     </DialogContent>
   </Dialog>;
@@ -155,7 +155,7 @@ export function DeviceInvitations() {
       </>}
       belowToolbar={<p className="mb-3 text-xs text-muted-foreground">{tr("适用于需要绑定码的旧版设备客户端。")}</p>} />
     {creating && <CreateInvitationDialog close={() => setCreating(false)} created={() => void mutate()} />}
-    {revoke && <MuseActionDialog title={tr("撤销绑定邀请")} description={tr('「{0}」的绑定码将立即失效。', [revoke.label])}
+    {revoke && <AdminActionDialog title={tr("撤销绑定邀请")} description={tr('「{0}」的绑定码将立即失效。', [revoke.label])}
       button={tr("确认撤销")} destructive close={() => setRevoke(undefined)} action={async () => {
         await douyinRequest(`/invitations/${revoke.id}`, 'DELETE');
         await mutate();

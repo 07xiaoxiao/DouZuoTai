@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { douyinRequest } from '@/lib/douyin-admin';
 import { FetchError } from './shared';
-import '../service-settings/service-settings.css';
+import './settings-shared.css';
 
 type Settings = { offlineSeconds: number };
 

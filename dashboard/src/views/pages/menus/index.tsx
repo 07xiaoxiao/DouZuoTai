@@ -4,7 +4,7 @@ import {
   ArrowDown, ArrowUp, ChevronDown, ChevronRight, Ellipsis, Eye, EyeOff, File, Folder, GripVertical, Pencil,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -14,7 +14,7 @@ import {
   editableMenus, menuTree, businessMenuId, sortMenuNodes,
   type MenuNode, type MenuSetting, type MenuSettings, type MenuSettingsSnapshot,
 } from '@/layouts/full/vertical/sidebar/management-menu';
-import { museRequest } from '@/lib/muse-admin';
+import { adminRequest } from '@/lib/admin-request';
 import { menuSettingsEndpoint, useMenuSettings } from '@/lib/use-menu-settings';
 import './menus.css';
 
@@ -117,7 +117,7 @@ export default function MenusPage() {
   async function persist(snapshot: MenuSettingsSnapshot) {
     setSaving(true);
     try {
-      const result = await museRequest<MenuSettingsSnapshot>(menuSettingsEndpoint, 'PUT', snapshot);
+      const result = await adminRequest<MenuSettingsSnapshot>(menuSettingsEndpoint, 'PUT', snapshot);
       await mutate(result, { revalidate: false });
       setDraft(undefined);
     } catch (error) {
@@ -268,7 +268,7 @@ export default function MenusPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>}
-      {restore && data && <MuseActionDialog title={tr("恢复默认菜单")} description={tr("菜单名称、顺序和显示状态将还原为系统默认。")}
+      {restore && data && <AdminActionDialog title={tr("恢复默认菜单")} description={tr("菜单名称、顺序和显示状态将还原为系统默认。")}
         button={tr("确认恢复")} close={() => setRestore(false)} action={async () => {
           await persist({ version: data.version, settings: {} });
           toast.success(tr("已恢复默认菜单"));

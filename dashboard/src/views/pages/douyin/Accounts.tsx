@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { toast } from 'sonner';
 import { AdminListFilter } from '@/components/admin/admin-list-toolbar';
 import { DesktopCliControls, type DesktopAuthorizationActions } from '@/components/admin/desktop-cli-controls';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Button } from '@/components/ui/button';
 import { bindingKey, douyinRequest, type DouyinBinding } from '@/lib/douyin-admin';
 import { hasMultipleDesktopAccounts, isDesktopClient } from '@/lib/desktop-bridge';
@@ -65,7 +65,7 @@ export default function AccountsPage() {
         else next.delete('status');
         return next;
       }, { replace: true })} />} />
-    {canRemove && removing && <MuseActionDialog title={tr('移除授权')}
+    {canRemove && removing && <AdminActionDialog title={tr('移除授权')}
       description={tr('移除「{0}」在这台设备上的抖音授权，设备仍保持绑定。', [removing.account.nickname])}
       button={tr('移除授权')} destructive close={() => setRemoving(undefined)} action={async () => {
         await douyinRequest(`/devices/${removing.deviceId}/remove-authorization`, 'POST', { accountId: removing.account.id });

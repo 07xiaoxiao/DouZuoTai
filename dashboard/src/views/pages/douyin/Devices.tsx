@@ -4,7 +4,7 @@ import { Link, useRouteLoaderData, useSearchParams } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import useSWR from 'swr';
 import { AdminListFilter } from '@/components/admin/admin-list-toolbar';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { douyinRequest, type Device } from '@/lib/douyin-admin';
@@ -74,7 +74,7 @@ export default function DevicesPage() {
       <DeviceInvitations />
     </section>}
     {!canList && desktop && enrollment.action}
-    {unbind && <MuseActionDialog title={tr("解绑设备")} description={tr('「{0}」将停止上报，重新接入时需要新的绑定邀请。', [unbind.name])}
+    {unbind && <AdminActionDialog title={tr("解绑设备")} description={tr('「{0}」将停止上报，重新接入时需要新的绑定邀请。', [unbind.name])}
       button={tr("确认解绑")} destructive close={() => setUnbind(undefined)} action={async () => {
         await douyinRequest(`/devices/${unbind.id}`, 'DELETE');
         await mutate();

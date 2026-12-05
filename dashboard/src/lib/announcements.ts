@@ -1,4 +1,4 @@
-import { museRequest } from './muse-admin';
+import { adminRequest } from './admin-request';
 
 export const announcementsPath = '/api/local-admin/announcements';
 export const announcementTypes = { normal: '普通公告', popup: '弹窗公告' } as const;
@@ -12,4 +12,4 @@ export type Announcement = {
   revision: number;
   read: boolean;
 };
-export const fetchAnnouncements = (path: string) => museRequest<{ records: Announcement[] }>(path);
+export const fetchAnnouncements = (path: string) => adminRequest<{ records: Announcement[] }>(path);

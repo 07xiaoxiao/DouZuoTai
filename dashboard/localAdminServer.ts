@@ -4,6 +4,10 @@ import { createAdminMiddleware } from './localAdminAuth';
 const port = Number(process.env.FRAMEDOCK_ADMIN_PORT ?? 18578);
 const { middleware, close } = createAdminMiddleware(process.env);
 const server = createServer({ headersTimeout: 20000 }, (request, response) => {
+  if (request.method === 'GET' && request.url === '/healthz') {
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    return response.end('{"status":"ok"}');
+  }
   middleware(request, response, () => {
     response.statusCode = 404;
     response.end();

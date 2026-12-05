@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:admin": "tsc -p tsconfig.node.json --noEmit && vite build --ssr localAdminServer.ts --outDir dist-ssr",
-    "build:desktop": "tsc -p tsconfig.node.json --noEmit && vite build --ssr localDesktopServer.ts --outDir dist-desktop",
     "build:admin-setup": "vite build --ssr adminSetupCli.mjs --outDir dist-admin-setup",
     "lint": "eslint \"**/*.{ts,tsx}\" --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"

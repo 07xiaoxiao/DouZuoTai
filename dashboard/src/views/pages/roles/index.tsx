@@ -4,18 +4,18 @@ import { toast } from 'sonner';
 import { useRevalidator } from 'react-router';
 import useSWR from 'swr';
 import { AdminList, AdminListActions } from '@/components/admin/admin-list';
-import { MuseActionDialog } from '@/components/admin/muse-action-dialog';
+import { AdminActionDialog } from '@/components/admin/admin-action-dialog';
 import { Button } from '@/components/ui/button';
 import { TableCell } from '@/components/ui/table';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { museRequest } from '@/lib/muse-admin';
+import { adminRequest } from '@/lib/admin-request';
 import { canAccessRoleMenu, roleSettingsEndpoint as endpoint, type Role } from '@/lib/role-permissions';
 import { useMenuSettings } from '@/lib/use-menu-settings';
 import { resolveManagementMenu } from '@/layouts/full/vertical/sidebar/management-menu';
 import { RoleEditSheet } from './role-edit-sheet';
 import './roles.css';
 
-const getRoles = (url: string) => museRequest<{ roles: Role[] }>(url);
+const getRoles = (url: string) => adminRequest<{ roles: Role[] }>(url);
 
 const columns = [
   { label: tr("角色名称"), width: '116px', className: 'pl-4!' },
@@ -41,7 +41,7 @@ export default function RolesPage() {
     .flatMap(({ items }) => (items ?? []).flatMap((item) => (item.items ?? [item]).map(({ name }) => name))).join('、') || '—';
 
   async function update(role: Role, changes: Partial<Pick<Role, 'name' | 'description' | 'enabled' | 'permissions'>>) {
-    const { role: saved } = await museRequest<{ role: Role }>(endpoint + '/' + role.code, 'PATCH', changes);
+    const { role: saved } = await adminRequest<{ role: Role }>(endpoint + '/' + role.code, 'PATCH', changes);
     await mutate((previous) => ({
       roles: (previous?.roles ?? []).map((record) => record.code === saved.code ? saved : record),
     }), { revalidate: true, throwOnError: false });
@@ -102,7 +102,7 @@ export default function RolesPage() {
       />}
       {editing && <RoleEditSheet role={editing.role} trigger={editing.trigger} mobile={mobile} close={() => setEditing(undefined)}
         onSave={async (changes) => { await update(editing.role, changes); toast.success(tr("角色已更新")); }} />}
-      {toggling && <MuseActionDialog title={tr(toggling.enabled ? '禁用角色' : '启用角色')}
+      {toggling && <AdminActionDialog title={tr(toggling.enabled ? '禁用角色' : '启用角色')}
         description={tr(toggling.enabled ? '确认禁用「{0}」角色？' : '确认启用「{0}」角色？', [tr(toggling.name)])}
         button={nextStatus} destructive={toggling.enabled}
         close={() => setToggling(undefined)} action={async () => {

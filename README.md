@@ -51,10 +51,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -BackendOrigin '
 ## 自部署后端
 
 - `dashboard/` 包含 React 网页和 Node.js 后端，处理登录、设备绑定、公告、权限和抖音任务派发。
-- `server/` 包含 Python 媒体服务，用于媒体库及兼容的 Muse 接口。
 - 授权和抖音命令仍在绑定设备上运行。服务器不需要安装抖音 CLI。
 
-部署需要 Node.js 22.13+、Python 3.11+ 和 HTTPS 反向代理。参见 [后端部署说明](deploy/README.md)。
+部署需要 Node.js 22.13+ 和 HTTPS 反向代理。参见 [后端部署说明](deploy/README.md)。
 
 ## 许可证
 
